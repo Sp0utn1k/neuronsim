@@ -15,3 +15,6 @@ htmlcov/
 
 # Pixi
 .pixi/
+
+# vscode
+.vscode/

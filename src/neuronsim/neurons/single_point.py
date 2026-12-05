@@ -1,5 +1,3 @@
-import functools
-
 import jax
 import jax.numpy as jnp
 
@@ -45,12 +43,16 @@ class SinglePointNeuronGroup:
 
         if I_ext_seq is not None:
             steps = int(I_ext_seq.shape[0])
+            if duration_ms is not None or num_steps is not None:
+                raise ValueError("Provide exactly one of num_steps, duration_ms, or I_ext_seq.")
         elif num_steps is not None:
             steps = num_steps
+            if duration_ms is not None:
+                raise ValueError("Provide exactly one of num_steps, duration_ms, or I_ext_seq.")
         elif duration_ms is not None:
             steps = int(round(duration_ms / dt_ms))
         else:
-            raise ValueError("Provide `num_steps`, `duration_ms`, or `I_ext_seq`.")
+            raise ValueError("Provide num_steps, duration_ms, or I_ext_seq.")
 
         new_state, history = _run_scan(
             self.deriv_fn, self.step_fn, steps, self.state, self.params, I_ext_seq, self.dt
@@ -63,12 +65,12 @@ class SinglePointNeuronGroup:
         return t_ms, history
 
 
-@functools.partial(jax.jit, static_argnums=(0, 1, 2))
+@jax.jit(static_argnums=(0, 1, 2))
 def _run_scan(deriv_fn, step_fn, num_steps, init_state, params, I_ext_seq, dt):
     def scan_body(state, i_ext):
         # Evaluated at trace time, not runtime: zero overhead
         inp = 0.0 if i_ext is None else i_ext
         next_state = step_fn(deriv_fn, state, params, inp, dt)
-        return next_state, next_state.x
+        return next_state, next_state.x # scan expects output as (carried_state, output_to_append)
 
     return jax.lax.scan(scan_body, init_state, I_ext_seq, length=num_steps)
