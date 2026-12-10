@@ -4,8 +4,8 @@ equations:
 dx/dt = a_x * x^3 + b_x * x^2 + c_x * x + d_x - y
 dy/dt = (b_y * x^2 + c_y * x - y) * k_y
 """
-
 from typing import NamedTuple
+
 import jax.numpy as jnp
 
 # Default integration step (in model time units) per solver
@@ -18,10 +18,6 @@ DEFAULT_DT = {
 # Conversion factor: 1 model time unit = X milliseconds
 MS_PER_UNIT = 1.0
 
-class State(NamedTuple):
-    x: jnp.ndarray
-    y: jnp.ndarray
-
 class Params(NamedTuple):
     a_x: jnp.ndarray
     b_x: jnp.ndarray
@@ -31,10 +27,10 @@ class Params(NamedTuple):
     c_y: jnp.ndarray
     k_y: jnp.ndarray
 
-def init_state(n: int) -> State:
-    return State(x=jnp.zeros(n), y=jnp.zeros(n))
+def init_state(n):
+    return jnp.zeros((2, n))
 
-def init_params(n: int) -> Params:
+def init_params(n):
     return Params(
         a_x=jnp.full(n, -1.0),
         b_x=jnp.zeros(n),
@@ -45,9 +41,10 @@ def init_params(n: int) -> Params:
         k_y=jnp.full(n, 0.05),
     )
 
-def deriv(state: State, params: Params, I_ext: jnp.ndarray) -> State:
-    x, y = state.x, state.y
+def deriv(state: jnp.ndarray, I_ext: jnp.ndarray, params: Params):
+    x, y = state
     x2 = x * x
     dx = params.a_x * (x2 * x) + params.b_x * x2 + params.c_x * x + params.d_x - y + I_ext
     dy = (params.b_y * x2 + params.c_y * x - y) * params.k_y
-    return State(x=dx, y=dy)
+    return jnp.stack([dx, dy])
+    

@@ -1,28 +1,28 @@
 """Solvers for neuron simulation framework."""
 
+from functools import partial
+
 import jax
 
-def  __euler_step(deriv_fn, state, params, I_ext, dt):
-    d_state = deriv_fn(state, params, I_ext)
-    return jax.tree.map(lambda s, ds: s + dt * ds, state, d_state) # apply s = dt*ds per state variable
+def  __euler_step(deriv_fn, state, dt, *args):
+    d_state = deriv_fn(state, *args)
+    return state + dt * d_state
 
-def __rk2_step(deriv_fn, state, params, I_ext, dt):
-    k1 = deriv_fn(state, params, I_ext)
-    mid_state = jax.tree.map(lambda s, k: s + 0.5 * dt * k, state, k1)
-    k2 = deriv_fn(mid_state, params, I_ext)
-    return jax.tree.map(lambda s, k: s + dt * k, state, k2)
+def __rk2_step(deriv_fn, state, dt, *args):
+    k1 = deriv_fn(state, *args)
+    mid_state = state + 0.5 * dt * k1
+    k2 = deriv_fn(mid_state, *args)
+    return state + dt * k2
 
-def __rk4_step(deriv_fn, state, params, I_ext, dt):
-    k1 = deriv_fn(state, params, I_ext)
-    mid_state1 = jax.tree.map(lambda s, k: s + 0.5 * dt * k, state, k1)
-    k2 = deriv_fn(mid_state1, params, I_ext)
-    mid_state2 = jax.tree.map(lambda s, k: s + 0.5 * dt * k, state, k2)
-    k3 = deriv_fn(mid_state2, params, I_ext)
-    mid_state3 = jax.tree.map(lambda s, k: s + dt * k, state, k3)
-    k4 = deriv_fn(mid_state3, params, I_ext)
-    return jax.tree.map(
-        lambda s, k1, k2, k3, k4: s + dt * (k1 + 2 * k2 + 2 * k3 + k4) / 6, state, k1, k2, k3, k4
-        )
+def __rk4_step(deriv_fn, state, dt, *args):
+    k1 = deriv_fn(state, *args)
+    mid_state1 = state + 0.5 * dt * k1
+    k2 = deriv_fn(mid_state1, *args)
+    mid_state2 = state + 0.5 * dt * k2
+    k3 = deriv_fn(mid_state2, *args)
+    mid_state3 = state + dt * k3
+    k4 = deriv_fn(mid_state3, *args)
+    return state + dt * (k1 + 2*k2 + 2*k3 + k4) * (1/6) 
 
 SOLVER_REGISTRY = {
     "euler": __euler_step,
