@@ -54,13 +54,14 @@ def init_traces_batch(traces_setup, neuron_state):
         traces_states.append(state)
         traces_params.append(params)
         traces_update_functions.append(update_fn)
+    
     update_all_traces_fn = get_update_all_fn(traces_update_functions)
     return jnp.array(traces_states), traces_params, update_all_traces_fn
 
 def get_update_all_fn(traces_update_fns):
     def _update_all_traces(states, all_params, neuron_state, dt):
         for i, (r, params, update_fn) in enumerate(zip(states, all_params, traces_update_fns)):
-            states.at[i].set(update_fn(r, params, neuron_state, dt))
+            states = states.at[i].set(update_fn(r, params, neuron_state, dt))
         return states
     return _update_all_traces
 
