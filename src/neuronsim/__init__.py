@@ -1,4 +1,5 @@
 """Neuron simulation framework."""
-from .neurons.single_point import SinglePointNeuronGroup
 
-__all__ = ["SinglePointNeuronGroup"]
+from .dense_neuron_group import DenseNeuronGroup
+
+__all__ = ["DenseNeuronGroup"]

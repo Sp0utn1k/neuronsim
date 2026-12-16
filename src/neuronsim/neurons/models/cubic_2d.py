@@ -47,4 +47,3 @@ def deriv(state: jnp.ndarray, I_ext: jnp.ndarray, params: Params):
     dx = params.a_x * (x2 * x) + params.b_x * x2 + params.c_x * x + params.d_x - y
     dy = (params.b_y * x2 + params.c_y * x - y) * params.k_y
     return jnp.stack([dx, dy]) + I_ext
-    

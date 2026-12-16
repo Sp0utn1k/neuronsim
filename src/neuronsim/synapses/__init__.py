@@ -1,4 +1,4 @@
-from .models import cuba, coba
+from .models import coba, cuba
 
 REQUIRED_PARAMS = ['wr', 'wxr']
 
@@ -51,7 +51,7 @@ def add_params_dicts(p1, p2):
             p_out[key] = p1[key]
         else:
             p_out[key] = p1[key] + p2[key]
-    
+
     return p_out
 
 def compute_synapse_current(traces, neurons, synapse_params, i):

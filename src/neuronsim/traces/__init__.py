@@ -2,7 +2,7 @@ import jax
 import jax.numpy as jnp
 
 from ..solvers import get_solver
-from . import linear_activity, bilinear_kinetic
+from . import bilinear_kinetic, linear_activity
 
 TRACES_REGISTREY = {
     'linear': linear_activity,
@@ -15,7 +15,7 @@ def get_trace_module(trace):
     if callable(trace):
         return trace
     if trace not in TRACES_REGISTREY:
-        raise ValueError(f'Unknown trace model {trace}. Available:  {list(TRACES_DERIV_REGISTEY.keys())}')
+        raise ValueError(f'Unknown trace model {trace}. Available:  {list(TRACES_DERIV_REGISTREY.keys())}')
     return TRACES_REGISTREY[trace]
 
 def init_trace(
@@ -54,7 +54,7 @@ def init_traces_batch(traces_setup, neuron_state):
         traces_states.append(state)
         traces_params.append(params)
         traces_update_functions.append(update_fn)
-    
+
     update_all_traces_fn = get_update_all_fn(traces_update_functions)
     return jnp.array(traces_states), traces_params, update_all_traces_fn
 
@@ -71,6 +71,5 @@ def get_next_trace_fn(step_fn, deriv_fn):
         input_var_id = trace_params.input_var_id
         x_pre = neuron_state[input_var_id]
         return step_fn(deriv_fn, trace_state, dt, x_pre, trace_params)
-    
+
     return _next_trace_fn
-    
