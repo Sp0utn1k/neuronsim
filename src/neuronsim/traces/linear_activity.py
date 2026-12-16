@@ -11,11 +11,11 @@ class Params(NamedTuple):
     k_sig: float
     x0_sig: float
 
-def deriv(r: jax.Array,
-          x_pre: jax.Array,
-          params: Params):
-    gamma = fast_sig(params.k_sig* (x_pre-params.x0_sig))
+
+def deriv(r: jax.Array, x_pre: jax.Array, params: Params):
+    gamma = fast_sig(params.k_sig * (x_pre - params.x0_sig))
     return params.alpha * (gamma - r)
+
 
 def init_params(**kwargs):
 

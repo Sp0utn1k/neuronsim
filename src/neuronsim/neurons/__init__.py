@@ -6,7 +6,9 @@ MODEL_REGISTRY = {
     "cubic-2d": cubic_2d,
 }
 
+
 def get_neuron_module(name: str):
     if name not in MODEL_REGISTRY:
-        raise ValueError(f"Unknown model '{name}'. Available: {list(MODEL_REGISTRY.keys())}")
+        avail_models = list(MODEL_REGISTRY.keys())
+        raise ValueError(f"Unknown model '{name}'. Available: {avail_models}")
     return MODEL_REGISTRY[name]
