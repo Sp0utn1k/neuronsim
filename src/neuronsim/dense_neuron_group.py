@@ -44,7 +44,7 @@ class DenseNeuronGroup:
     def run_simulation(
         self, dt, n_steps, i_ext_seq=None, history_indices=None, update_state=True
     ):
-        if isinstance(history_indices, Iterable):
+        if isinstance(history_indices, Iterable) and not isinstance(history_indices, tuple):
             history_indices = jnp.array(history_indices)
         state, history = _run_scan(
             self.state,
